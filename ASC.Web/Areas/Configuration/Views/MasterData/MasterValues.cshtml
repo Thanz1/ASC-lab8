@@ -1,0 +1,148 @@
+@model MasterValuesViewModel
+@{
+    ViewData["Title"] = "Master Data Values";
+    Layout = "_SecureLayout";
+}
+
+<div class="row">
+    <div class="col s12">
+        <h4 class="header">Manage Values for: <span class="orange-text">@Model.ParentKey?.Name</span></h4>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="card-panel teal lighten-4 black-text">@TempData["Message"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="card-panel red lighten-4 black-text">@TempData["Error"]</div>
+        }
+
+        <div class="row">
+            <div class="col s12 m4">
+                <div class="card">
+                    <div class="card-content">
+                        <span class="card-title">Add New Value</span>
+                        <form asp-area="Configuration" asp-controller="MasterData" asp-action="MasterValues" method="post">
+                            <div asp-validation-summary="All" class="red-text"></div>
+                            <input asp-for="NewValue.PartitionKey" type="hidden" />
+
+                            <div class="input-field">
+                                <i class="material-icons prefix">text_fields</i>
+                                <input asp-for="NewValue.Name" type="text" class="validate">
+                                <label asp-for="NewValue.Name">Value Name (e.g. Lux A)</label>
+                            </div>
+
+                            <div class="center-align">
+                                <button type="submit" class="btn waves-effect waves-light orange darken-2 w-100">
+                                    Add Value <i class="material-icons right">add_circle</i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-content">
+                        <span class="card-title">Upload Excel (.xlsx)</span>
+                        <p class="grey-text text-darken-1">Column A = value names. First row = header (skipped).</p>
+                        <form asp-area="Configuration" asp-controller="MasterData" asp-action="UploadValuesExcel" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="key" value="@Model.ParentKey?.PartitionKey" />
+                            <div class="file-field input-field">
+                                <div class="btn orange darken-2">
+                                    <span>File</span>
+                                    <input type="file" name="excelFile" accept=".xlsx" required>
+                                </div>
+                                <div class="file-path-wrapper">
+                                    <input class="file-path validate" type="text" placeholder="Chọn file .xlsx">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn waves-effect waves-light blue darken-2 w-100 mt-2">
+                                <i class="material-icons left">cloud_upload</i> Import
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-2">
+                    <a asp-area="Configuration" asp-controller="MasterData" asp-action="MasterKeys" class="btn-flat waves-effect waves-teal">
+                        <i class="material-icons left">arrow_back</i>Back to Keys List
+                    </a>
+                </div>
+            </div>
+
+            <div class="col s12 m8">
+                <div class="card">
+                    <div class="card-content">
+                        <span class="card-title">Values List for @Model.ParentKey?.Name</span>
+                        <table id="masterValuesTable" class="highlight responsive-table">
+                            <thead>
+                                <tr>
+                                    <th>Value Name</th>
+                                    <th>Status</th>
+                                    <th class="center-align">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var value in Model.Values)
+                                {
+                                    <tr>
+                                        <td><strong>@value.Name</strong></td>
+                                        <td>
+                                            @if (value.IsActive)
+                                            {
+                                                <span class="chip green white-text">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="chip red white-text">Inactive</span>
+                                            }
+                                        </td>
+                                        <td class="center-align">
+                                            <a asp-area="Configuration" asp-controller="MasterData" asp-action="EditValue" asp-route-key="@value.PartitionKey" asp-route-value="@value.RowKey"
+                                               class="btn-floating waves-effect waves-light orange tooltipped"
+                                               data-position="top" data-tooltip="Edit Value">
+                                                <i class="material-icons">edit</i>
+                                            </a>
+                                            <form asp-area="Configuration" asp-controller="MasterData" asp-action="ToggleValueStatus" method="post" style="display:inline;">
+                                                <input type="hidden" name="key" value="@value.PartitionKey" />
+                                                <input type="hidden" name="value" value="@value.RowKey" />
+                                                <button type="submit" class="btn-floating waves-effect waves-light @(value.IsActive ? "red" : "green") tooltipped"
+                                                        data-position="top" data-tooltip="@(value.IsActive ? "Deactivate" : "Activate")">
+                                                    <i class="material-icons">@(value.IsActive ? "block" : "check")</i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#masterValuesTable').DataTable({
+                "pageLength": 5,
+                "language": {
+                    "search": "Tìm kiếm:",
+                    "lengthMenu": "Hiện _MENU_ dòng",
+                    "info": "Dòng _START_ - _END_ / _TOTAL_"
+                }
+            });
+            $('.tooltipped').tooltip();
+            M.updateTextFields();
+        });
+    </script>
+    <style>
+        .w-100 { width: 100%; }
+        .card-title { font-weight: 300 !important; margin-bottom: 20px !important; }
+        .mt-2 { margin-top: 20px; }
+    </style>
+}

@@ -1,0 +1,83 @@
+﻿@model ASC.Model.Models.ServiceRequest
+@using ASC.Model.BaseTypes
+
+@{
+    ViewData["Title"] = "Service Request Details";
+}
+
+<div class="row">
+    <div class="col s12">
+        <h4>Service Request Details</h4>
+
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">Request Information (@Model.Status)</span>
+                <div class="row">
+                    <div class="col s6">
+                        <p><strong>Customer:</strong> @Model.PartitionKey</p>
+                        <p><strong>Vehicle:</strong> @Model.VehicleName (@Model.VehicleType)</p>
+                        <p><strong>Requested Date:</strong> @Model.RequestedDate?.ToLocalTime()</p>
+                    </div>
+                    <div class="col s6">
+                        <p><strong>Engineer:</strong> @Model.ServiceEngineer</p>
+                        <p><strong>Services:</strong> @Model.RequestedServices</p>
+                    </div>
+                </div>
+
+                @* --- PHẦN HIỂN THỊ GHI CHÚ HIỆN TẠI --- *@
+                <div class="row" style="margin-top:20px;">
+                    <div class="col s12">
+                        <p><strong>Engineer's Notes:</strong></p>
+                        <div style="padding: 10px; background: #f5f5f5; border-radius: 4px; min-height: 50px;">
+                            @(string.IsNullOrEmpty(Model.ServiceEngineerNotes) ? "No notes available." : Model.ServiceEngineerNotes)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-action">
+                <a class="btn-flat" asp-action="Dashboard">BACK TO DASHBOARD</a>
+
+                @if (User.IsInRole("Engineer") || User.IsInRole("Admin"))
+                {
+                    @if (Model.Status == Status.New.ToString())
+                    {
+                        <form asp-action="UpdateServiceRequestStatus" method="post" style="display:inline;">
+                            <input type="hidden" name="id" value="@Model.RowKey" />
+                            <input type="hidden" name="status" value="@Status.InProgress.ToString()" />
+                            <button type="submit" class="btn waves-effect waves-light blue">START SERVICE</button>
+                        </form>
+                    }
+                    else if (Model.Status == Status.InProgress.ToString())
+                    {
+                        @* --- FORM HOÀN THÀNH KÈM Ô NHẬP GHI CHÚ --- *@
+                        <div class="row" style="margin-top:20px;">
+                            <form asp-action="UpdateServiceRequestStatus" method="post" class="col s12">
+                                <input type="hidden" name="id" value="@Model.RowKey" />
+                                <input type="hidden" name="status" value="@Status.Completed.ToString()" />
+
+                                <div class="input-field col s12" style="margin-bottom:20px;">
+                                    <textarea id="ServiceEngineerNotes" name="ServiceEngineerNotes" class="materialize-textarea">@Model.ServiceEngineerNotes</textarea>
+                                    <label for="ServiceEngineerNotes">Enter Service Notes (Final Report)</label>
+                                </div>
+
+                                <button type="submit" class="btn waves-effect waves-light green">
+                                    <i class="material-icons left">check</i>COMPLETE & SAVE NOTES
+                                </button>
+                            </form>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Khởi tạo lại Materialize Textarea để nó tự co giãn theo nội dung
+            M.textareaAutoResize($('#ServiceEngineerNotes'));
+        });
+    </script>
+}

@@ -1,0 +1,49 @@
+﻿@model List<ASC.Model.Models.ServiceRequest>
+
+<table class="striped responsive-table tblServiceRequests">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Vehicle Name</th>
+            <th>Vehicle Type</th>
+            <th>Requested Services</th>
+            <th>Status</th>
+            <th>Engineer</th>
+            <th>Requested Date</th>
+            <th>Completed Date</th>
+            @* BỔ SUNG CỘT HÀNH ĐỘNG *@
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                @* CẬP NHẬT COLSPAN THÀNH 9 *@
+                <td colspan="9" class="center-align">No service requests found.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.PartitionKey</td>
+                    <td>@item.VehicleName</td>
+                    <td>@item.VehicleType</td>
+                    <td>@item.RequestedServices</td>
+                    <td>@item.Status</td>
+                    <td>@item.ServiceEngineer</td>
+                    <td>@item.RequestedDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@item.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                    @* BỔ SUNG NÚT XEM CHI TIẾT *@
+                    <td>
+                        <a asp-controller="ServiceRequest" asp-action="ServiceRequestDetails" asp-route-id="@item.RowKey">
+                            <i class="material-icons">pageview</i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

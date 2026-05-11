@@ -1,0 +1,48 @@
+﻿@model ASC.Web.Areas.Accounts.Models.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Update Customer Status";
+}
+
+<div class="row">
+    <div class="col s12 m8 l6">
+        <h4>Update Customer Status</h4>
+        <div class="card-panel">
+            <form asp-action="Edit" method="post">
+                <div asp-validation-summary="ModelOnly" class="red-text"></div>
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserName" />
+                <input type="hidden" asp-for="Email" />
+
+                <div class="row">
+                    <div class="col s12">
+                        <p><strong>Username:</strong> @Model.UserName</p>
+                        <p><strong>Email:</strong> @Model.Email</p>
+                    </div>
+                </div>
+
+                @* Cấu trúc Checkbox chuẩn Materialize để có thể nhấn được *@
+                <p style="margin-top: 20px;">
+                    <label>
+                        <input type="checkbox" asp-for="IsActive" class="filled-in" />
+                        <span>Is Active</span>
+                    </label>
+                </p>
+
+                <div class="input-field" style="margin-top: 30px;">
+                    <button type="submit" class="btn waves-effect waves-light teal">
+                        UPDATE STATUS
+                        <i class="material-icons right">sync</i>
+                    </button>
+                    <a asp-action="Index" class="btn-flat waves-effect">BACK TO LIST</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

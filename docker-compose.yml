@@ -1,0 +1,30 @@
+version: '3.4'
+
+services:
+  asc-web:
+    image: ascweb
+    build:
+      context: .
+      dockerfile: ASC.Web/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+    - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=ASC;User Id=sa;Password=YourPassword123!;TrustServerCertificate=True;
+      - Redis__ConnectionString=redis:6379
+    depends_on:
+      - sqlserver
+      - redis
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourPassword123!
+    ports:
+      - "1433:1433"
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"

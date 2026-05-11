@@ -1,0 +1,72 @@
+@model ASC.Web.Areas.Accounts.Models.ServiceEngineerListViewModel
+
+@{
+    ViewData["Title"] = "Service Engineers";
+    Layout = "_SecureLayout";
+}
+
+<div class="row">
+    <div class="col s12">
+        <h4 class="header">Service Engineers Management</h4>
+        
+        <div class="card">
+            <div class="card-content">
+                <a asp-action="Create" class="btn waves-effect waves-light orange mb-2">
+                    <i class="material-icons left">add</i>Create New Service Engineer
+                </a>
+
+                <table id="engineersTable" class="striped responsive-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var engineer in Model.ServiceEngineers)
+                        {
+                            <tr>
+                                <td>@engineer.UserName</td>
+                                <td>@engineer.Email</td>
+                                <td>
+                                    @if (engineer.IsActive)
+                                    {
+                                        <span class="new badge green left" data-badge-caption="Active"></span>
+                                    }
+                                    else
+                                    {
+                                        <span class="new badge red left" data-badge-caption="Deactive"></span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@engineer.Id" class="btn-floating btn-small waves-effect waves-light blue">
+                                        <i class="material-icons">edit</i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/jquery.dataTables.min.css" />
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#engineersTable').DataTable({
+                "language": {
+                    "search": "Tìm kiếm:",
+                    "lengthMenu": "Hiển thị _MENU_ dòng",
+                    "info": "Đang xem _START_ đến _END_ trong tổng số _TOTAL_ dòng"
+                }
+            });
+            $('select').formSelect();
+        });
+    </script>
+}

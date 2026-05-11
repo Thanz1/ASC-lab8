@@ -1,0 +1,56 @@
+@model ASC.Web.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Update Profile";
+    Layout = "_SecureLayout";
+}
+
+<div class="row">
+    <div class="col s12 m8 offset-m2">
+        <h4 class="header">Update Your Profile</h4>
+        
+        @if (ViewBag.Message != null)
+        {
+            <div class="card-panel green white-text">
+                <i class="material-icons left">check_circle</i>@ViewBag.Message
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-content">
+                <form asp-action="Profile">
+                    <div asp-validation-summary="ModelOnly" class="red-text"></div>
+                    
+                    <div class="input-field col s12">
+                        <i class="material-icons prefix">person</i>
+                        <input asp-for="UserName" class="validate" />
+                        <label asp-for="UserName"></label>
+                        <span asp-validation-for="UserName" class="red-text"></span>
+                    </div>
+
+                    <div class="input-field col s12">
+                        <i class="material-icons prefix">email</i>
+                        <input asp-for="Email" class="validate" />
+                        <label asp-for="Email"></label>
+                        <span asp-validation-for="Email" class="red-text"></span>
+                    </div>
+
+                    <div class="col s12 mt-2">
+                        <button type="submit" class="btn waves-effect waves-light orange">
+                            Update Profile<i class="material-icons right">send</i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            M.updateTextFields();
+        });
+    </script>
+}

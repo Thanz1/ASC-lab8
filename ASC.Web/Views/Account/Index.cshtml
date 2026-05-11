@@ -1,0 +1,24 @@
+﻿@model ResetPasswordViewModel
+@{
+    ViewData["Title"] = "Đặt lại mật khẩu";
+}
+
+<h2>@ViewData["Title"]</h2>
+<form asp-controller="Account" asp-action="ResetPassword" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="Code" type="hidden" /> @* Lưu mã token ngầm *@
+
+    <div class="form-group mb-3">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+        <label asp-for="Password">Mật khẩu mới</label>
+        <input asp-for="Password" class="form-control" />
+    </div>
+    <div class="form-group mb-3">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Đặt lại mật khẩu</button>
+</form>

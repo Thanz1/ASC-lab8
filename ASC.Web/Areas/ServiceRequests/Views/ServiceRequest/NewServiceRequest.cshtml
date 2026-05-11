@@ -1,0 +1,61 @@
+@model ASC.Web.Areas.ServiceRequests.Models.NewServiceRequestViewModel
+
+@{
+    ViewData["Title"] = "New Service Request";
+}
+
+<div class="row">
+    <div class="col s12 m10 l8">
+        <h4>New Service Request</h4>
+
+        <div class="card-panel">
+            <form asp-action="NewServiceRequest" method="post">
+                <div asp-validation-summary="ModelOnly" class="red-text"></div>
+
+                <div class="input-field">
+                    <select asp-for="VehicleName" asp-items="@(new SelectList(Model.VehicleNameOptions))">
+                        <option value="">-- Select Vehicle Name --</option>
+                    </select>
+                    <label asp-for="VehicleName"></label>
+                    <span asp-validation-for="VehicleName" class="red-text"></span>
+                </div>
+
+                <div class="input-field">
+                    <select asp-for="VehicleType" asp-items="@(new SelectList(Model.VehicleTypeOptions))">
+                        <option value="">-- Select Vehicle Type --</option>
+                    </select>
+                    <label asp-for="VehicleType"></label>
+                    <span asp-validation-for="VehicleType" class="red-text"></span>
+                </div>
+
+                <div class="input-field">
+                    <select asp-for="ServiceEngineer" asp-items="@(new SelectList(Model.EngineerOptions))">
+                        <option value="">-- Auto Assign Later --</option>
+                    </select>
+                    <label asp-for="ServiceEngineer"></label>
+                </div>
+
+                <div class="input-field">
+                    <textarea asp-for="RequestedServices" class="materialize-textarea"></textarea>
+                    <label asp-for="RequestedServices"></label>
+                    <span asp-validation-for="RequestedServices" class="red-text"></span>
+                </div>
+
+                <button class="btn waves-effect waves-light" type="submit">
+                    Submit Request
+                    <i class="material-icons right">send</i>
+                </button>
+                <a class="btn-flat" asp-action="Dashboard">Back to Dashboard</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+            $('select').formSelect();
+        });
+    </script>
+}

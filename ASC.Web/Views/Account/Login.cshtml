@@ -1,0 +1,66 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col s12 m8">
+            <div class="card">
+                <div class="card-content">
+                    <span class="card-title">@ViewData["Title"]</span>
+                    <form asp-controller="Account" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+                        <div asp-validation-summary="All" class="red-text"></div>
+
+                        <div class="input-field col s12">
+                            <i class="material-icons prefix">email</i>
+                            <input asp-for="Email" type="text" class="validate" />
+                            <label asp-for="Email">Email or Username</label>
+                            <span asp-validation-for="Email" class="red-text"></span>
+                        </div>
+
+                        <div class="input-field col s12">
+                            <i class="material-icons prefix">lock</i>
+                            <input asp-for="Password" class="validate" />
+                            <label asp-for="Password"></label>
+                            <span asp-validation-for="Password" class="red-text"></span>
+                        </div>
+
+                        <div class="col s12">
+                            <label>
+                                <input asp-for="RememberMe" type="checkbox" class="filled-in" />
+                                <span>@Html.DisplayNameFor(m => m.RememberMe)</span>
+                            </label>
+                        </div>
+
+                        <div class="col s12 mt-2">
+                            <button type="submit" class="btn waves-effect waves-light orange">Log in</button>
+                        </div>
+
+                        <div class="col s12 mt-2">
+                            <p><a asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">Register as a new user?</a></p>
+                            <p><a asp-action="ForgotPassword">Forgot your password?</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col s12 m4">
+            <div class="card">
+                <div class="card-content">
+                    <span class="card-title">External Login</span>
+                    <form asp-action="ExternalLogin" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+                        <button type="submit" class="btn waves-effect waves-light red darken-1 w-100" name="provider" value="Google" title="Log in with Google">
+                            Log in with Google
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,140 @@
+@using Microsoft.Extensions.Options
+@using ASC.Web.Configuration
+@using ASC.Web.Models
+@using Microsoft.AspNetCore.Identity
+@inject IOptions<ApplicationSettings> _configurationSettings
+@inject UserManager<ApplicationUser> UserManager
+@{
+    Layout = "_MasterLayout";
+    var user = await UserManager.GetUserAsync(User);
+}
+
+<header>
+    <nav class="grey lighten-4" role="navigation">
+        <div class="nav-wrapper">
+            <a id="logo-container" asp-area="" asp-controller="Home" asp-action="Index" class="brand-logo grey-text text-darken-2">
+                <img src="~/images/logo.jpg" style="height:64px; vertical-align: middle; margin-right: 10px;" />
+                @_configurationSettings.Value.ApplicationTitle
+            </a>
+            <ul class="left hide-on-med-and-down" style="margin-left: 320px;">
+                <li><a asp-area="" asp-controller="Home" asp-action="Index" class="orange-text">Home</a></li>
+            </ul>
+            <ul class="right hide-on-med-and-down">
+                <li>
+                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                        <a href="javascript:document.getElementById('logoutForm').submit()" class="grey-text text-darken-2">Logout</a>
+                    </form>
+                </li>
+            </ul>
+
+            <a href="#" data-target="nav-mobile" class="sidenav-trigger grey-text text-darken-2"><i class="material-icons">menu</i></a>
+        </div>
+    </nav>
+
+    <ul id="nav-mobile" class="sidenav sidenav-fixed">
+        <li>
+            <div class="user-view">
+                <div class="background blue-grey lighten-1">
+                </div>
+                <a asp-area="Accounts" asp-controller="Account" asp-action="Profile"><img class="circle" src="~/images/logoavatar.png"></a>
+                <a asp-area="Accounts" asp-controller="Account" asp-action="Profile"><span class="white-text name">@(user?.FullName ?? user?.UserName)</span></a>
+                <a asp-area="Accounts" asp-controller="Account" asp-action="Profile"><span class="white-text email">@user?.Email</span></a>
+            </div>
+        </li>
+        <li><a asp-area="" asp-controller="Home" asp-action="Index"><i class="material-icons">home</i>Home</a></li>
+        <li><a asp-area="" asp-controller="Home" asp-action="Dashboard"><i class="material-icons">dashboard</i>Dashboard</a></li>
+        <li><a asp-area="ServiceRequests" asp-controller="ServiceRequest" asp-action="Dashboard"><i class="material-icons">assignment</i>Service Requests</a></li>
+        
+        @if (User.IsInRole("Admin"))
+        {
+            <li><div class="divider"></div></li>
+            <li><a class="subheader">Admin Tasks</a></li>
+            <li><a class="waves-effect" asp-area="Accounts" asp-controller="ServiceEngineers" asp-action="Index"><i class="material-icons">people_outline</i>Service Engineers</a></li>
+            <li><a class="waves-effect" asp-area="Accounts" asp-controller="Customers" asp-action="Index"><i class="material-icons">person</i>Customers</a></li>
+            <li><a class="waves-effect" asp-area="Configuration" asp-controller="MasterData" asp-action="MasterKeys"><i class="material-icons">settings_applications</i>Master Data</a></li>
+        }
+
+        <li><div class="divider"></div></li>
+        <li><a class="waves-effect" asp-area="Accounts" asp-controller="Account" asp-action="Profile"><i class="material-icons">settings</i>Profile Settings</a></li>
+        <li>
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" id="logoutFormMobile">
+                <a class="waves-effect" href="javascript:document.getElementById('logoutFormMobile').submit()"><i class="material-icons">exit_to_app</i>Logout</a>
+            </form>
+        </li>
+    </ul>
+</header>
+
+<main>
+    <div style="padding: 20px;">
+        @RenderBody()
+    </div>
+</main>
+
+<footer class="page-footer blue-grey darken-3">
+    <div style="padding: 20px;">
+        <div class="row">
+            <div class="col l6 s12">
+                <h5 class="white-text">About Us</h5>
+                <p class="grey-text text-lighten-4">Automobile Service Center is Certified Company to perform car services. Our Workshop operations started in the month of October, 2010. We primarily focus on providing better services to our customers.</p>
+            </div>
+            <div class="col l3 s12">
+                <h5 class="white-text">Services</h5>
+                <ul>
+                    <li><a class="white-text" href="#!">Services</a></li>
+                    <li><a class="white-text" href="#!">Finance</a></li>
+                    <li><a class="white-text" href="#!">Insurance</a></li>
+                </ul>
+            </div>
+            <div class="col l3 s12">
+                <h5 class="white-text">Connect</h5>
+                <ul>
+                    <li><a class="white-text" href="#!">Facebook</a></li>
+                    <li><a class="white-text" href="#!">Twitter</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="footer-copyright">
+        <div style="padding: 0 20px;">
+            Powered by <a class="orange-text text-lighten-3" href="http://materializecss.com">Materialize</a>
+        </div>
+    </div>
+</footer>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        main {
+            flex: 1 0 auto;
+        }
+
+        header, main, footer {
+            padding-left: 300px;
+        }
+
+        @@media only screen and (max-width : 992px) {
+            header, main, footer {
+                padding-left: 0;
+            }
+        }
+
+        #logo-container {
+            font-size: 1.5rem;
+        }
+        
+        .nav-wrapper {
+            padding-left: 20px;
+        }
+    </style>
+    <script>
+        $(document).ready(function () {
+            $('.sidenav').sidenav();
+        });
+    </script>
+}

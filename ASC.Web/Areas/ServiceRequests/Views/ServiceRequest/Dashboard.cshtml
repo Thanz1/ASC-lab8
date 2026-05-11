@@ -1,0 +1,81 @@
+﻿@model ASC.Web.Areas.ServiceRequests.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Service Request Dashboard";
+}
+
+<div class="row">
+    <div class="col s12">
+        <h4>Service Request Dashboard</h4>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="card-panel green lighten-4 green-text text-darken-4">
+                @TempData["Message"]
+            </div>
+        }
+
+        @if (User.IsInRole("User"))
+        {
+            <p>
+                <a class="btn waves-effect waves-light orange" asp-action="NewServiceRequest">
+                    <i class="material-icons left">add</i>
+                    New Service Request
+                </a>
+            </p>
+        }
+
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">Requests</span>
+                <partial name="_ServiceRequestGrid" model="Model.Requests" />
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.js"></script>
+    <script>
+        $(document).ready(function () {
+            // 1. Khởi tạo SignalR
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/serviceRequestHub")
+                .withAutomaticReconnect()
+                .build();
+
+            // 2. Nhận tín hiệu kèm 3 tham số: ID, Status, và Notes
+            connection.on("ReceiveStatusUpdate", function (requestId, status, notes) {
+
+                // Định dạng nội dung hiển thị cho Toast
+                let toastHTML = `
+                    <div style="padding: 5px;">
+                        <span style="display:block; font-weight:bold; color:#ffeb3b;">📌 Yêu cầu #${requestId.substring(0, 8)}</span>
+                        <span>Trạng thái: <b>${status}</b></span>
+                        <hr style="margin: 5px 0; border: 0.5px solid rgba(255,255,255,0.2);"/>
+                        <span style="font-size: 0.9rem; font-style: italic;">📝 Ghi chú: ${notes}</span>
+                    </div>`;
+
+                // Hiển thị Materialize Toast
+                M.toast({
+                    html: toastHTML,
+                    displayLength: 7000, // Tăng thời gian để User kịp đọc ghi chú
+                    classes: 'blue darken-4 rounded'
+                });
+
+                // Tự làm mới sau 3 giây để đồng bộ dữ liệu trên bảng
+                setTimeout(() => { location.reload(); }, 3000);
+            });
+
+            connection.start().catch(err => console.error(err.toString()));
+
+            // 3. DataTable
+            $('.tblServiceRequests').DataTable({
+                "pageLength": 5,
+                "sorting": [],
+                "language": { "emptyTable": "No service requests found." }
+            });
+            $('select').formSelect();
+        });
+    </script>
+}
